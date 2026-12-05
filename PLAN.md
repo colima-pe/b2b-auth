@@ -66,7 +66,7 @@ Ningún otro servicio lo usa todavía.
 - [x] Servicio en el Compose de `infra` (adelantado de la parte 5: sin él, el stack no permite entrar).
 - [x] Flujo completo probado en Docker en un proyecto aparte.
 
-### Parte 3: los servicios piden sus tokens — hecha, por revisar
+### Parte 3: los servicios piden sus tokens — hecha
 
 En `b2b-bff` y `b2b-oms`, una sola vez por servicio:
 
@@ -76,7 +76,7 @@ En `b2b-bff` y `b2b-oms`, una sola vez por servicio:
 - [x] Secretos en `infra/.env`; *audience* y *scope* en `application.yaml`, reemplazables por
       `PIM_AUDIENCE`, `PIM_SCOPE`, `OMS_AUDIENCE` y `OMS_SCOPE`.
 
-### Parte 4: los servicios validan con b2b-auth — hecha, por revisar
+### Parte 4: los servicios validan con b2b-auth — hecha
 
 - [x] `b2b-pim` y `b2b-oms`: validan con `/.well-known/jwks.json` y el emisor `b2b-auth`.
 - [x] Los permisos se limitan por cliente (`sub`).
@@ -88,8 +88,8 @@ Con `b2b-auth` caído, las llamadas entre servicios siguen funcionando mientras 
 
 ### Parte 5: cierre
 
-- [ ] Revisar `docs/`.
-- [ ] Integrar las ramas `feature/hu-05-auth` en `main`.
+- [x] Revisar `docs/` (autenticación).
+- [ ] Integrar `feature/hu-05-auth` en `main`: hecho en `auth` e `infra`; `bff`, `oms` y `pim` por pull request.
 - [ ] Repositorio remoto en `colima-pe`.
 
 ## Por decidir
