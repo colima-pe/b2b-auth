@@ -41,6 +41,7 @@ Permisos registrados hoy:
 | `b2b-bff` | `b2b-pim` | `catalog:read` |
 | `b2b-bff` | `b2b-oms` | `orders:read` |
 | `b2b-oms` | `b2b-pim` | `stock:reserve` |
+| `b2b-bff` | `b2b-cct` | `notifications:read notifications:write` |
 
 ## Partes
 

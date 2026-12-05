@@ -4,7 +4,11 @@
       "id": "b2b-bff",
       "secretEnv": "B2B_BFF_CLIENT_SECRET",
       "userLogin": true,
-      "grants": { "b2b-pim": ["catalog:read"], "b2b-oms": ["orders:read"] }
+      "grants": {
+        "b2b-pim": ["catalog:read"],
+        "b2b-oms": ["orders:read"],
+        "b2b-cct": ["notifications:read", "notifications:write"]
+      }
     },
     {
       "id": "b2b-oms",
