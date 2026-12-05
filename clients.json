@@ -1,0 +1,14 @@
+{
+  "clients": [
+    {
+      "id": "b2b-bff",
+      "secretEnv": "B2B_BFF_CLIENT_SECRET",
+      "grants": { "b2b-pim": ["catalog:read"], "b2b-oms": ["orders:read"] }
+    },
+    {
+      "id": "b2b-oms",
+      "secretEnv": "B2B_OMS_CLIENT_SECRET",
+      "grants": { "b2b-pim": ["stock:reserve"] }
+    }
+  ]
+}
