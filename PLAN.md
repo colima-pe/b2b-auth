@@ -55,7 +55,7 @@ Cada parte se revisa antes de empezar la siguiente.
 
 Ningún otro servicio lo usa todavía.
 
-### Parte 2: login de usuarios — hecha, por revisar
+### Parte 2: login de usuarios — hecha
 
 - [x] Esquema `auth` en el PostgreSQL de `infra`, con migraciones (`migrations/`, `yoyo` y `psycopg`).
 - [x] `POST /users/token`: valida credenciales y emite un token con `aud=b2b-bff` y `sub`=UUID, 1 hora.
@@ -66,27 +66,30 @@ Ningún otro servicio lo usa todavía.
 - [x] Servicio en el Compose de `infra` (adelantado de la parte 5: sin él, el stack no permite entrar).
 - [x] Flujo completo probado en Docker en un proyecto aparte.
 
-### Parte 3: los servicios piden sus tokens
+### Parte 3: los servicios piden sus tokens — hecha, por revisar
 
 En `b2b-bff` y `b2b-oms`, una sola vez por servicio:
 
-- [ ] `TokenClient`: llama a `/oauth/token`.
-- [ ] `TokenProvider`: guarda el token por destino y lo renueva antes de que venza.
-- [ ] `BearerInterceptor`: agrega `Authorization: Bearer`; cada cliente solo indica *audience* y *scope*.
-- [ ] Configuración en `.env`: URL del token, `client_id`, `client_secret`, *audience* y *scope*.
+- [x] `AuthClient`: llama a `/oauth/token` (junto con las demás llamadas a `b2b-auth`).
+- [x] `ServiceTokenProvider`: guarda el token por destino y pide otro 30 segundos antes de que venza.
+- [x] `BearerInterceptor`: agrega `Authorization: Bearer`; cada cliente solo indica *audience* y *scope*.
+- [x] Secretos en `infra/.env`; *audience* y *scope* en `application.yaml`, reemplazables por
+      `PIM_AUDIENCE`, `PIM_SCOPE`, `OMS_AUDIENCE` y `OMS_SCOPE`.
 
-### Parte 4: los servicios validan con b2b-auth
+### Parte 4: los servicios validan con b2b-auth — hecha, por revisar
 
-- [ ] `b2b-pim` y `b2b-oms`: validar con las claves de `/.well-known/jwks.json` y el emisor `b2b-auth`.
-- [ ] Limitar los permisos por cliente (`sub`) y no por emisor, como ahora.
-- [ ] Quitar `ServiceTokenIssuer`, `ServiceTokenSigner` y los pares de claves de `bff` y `oms`.
+- [x] `b2b-pim` y `b2b-oms`: validan con `/.well-known/jwks.json` y el emisor `b2b-auth`.
+- [x] Los permisos se limitan por cliente (`sub`).
+- [x] Sin pares de claves en `bff` y `oms`: se quitaron sus firmas y `dev-keys.sh`.
+- [x] Flujo completo probado en Docker, incluida la confirmación y una caída de `b2b-auth`.
 
-Las partes 3 y 4 deben entrar juntas: un token nuevo no lo acepta un servicio sin actualizar.
+Con `b2b-auth` caído, las llamadas entre servicios siguen funcionando mientras dure el token guardado
+(hasta 90 segundos) y luego fallan; se recuperan solas pocos segundos después de que vuelve.
 
 ### Parte 5: cierre
 
-- [ ] Prueba del flujo completo en Docker con los tokens de servicio nuevos.
 - [ ] Revisar `docs/`.
+- [ ] Integrar las ramas `feature/hu-05-auth` en `main`.
 - [ ] Repositorio remoto en `colima-pe`.
 
 ## Por decidir
