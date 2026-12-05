@@ -90,7 +90,7 @@ Con `b2b-auth` caído, las llamadas entre servicios siguen funcionando mientras 
 
 - [x] Revisar `docs/` (autenticación).
 - [ ] Integrar `feature/hu-05-auth` en `main`: hecho en `auth` e `infra`; `bff`, `oms` y `pim` por pull request.
-- [ ] Repositorio remoto en `colima-pe`.
+- [x] Repositorio remoto en `colima-pe`.
 
 ## Por decidir
 
