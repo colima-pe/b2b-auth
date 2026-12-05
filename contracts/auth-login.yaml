@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Colima Auth - User login
+  version: 1.0.0
+  description: |
+    Used by b2b-bff to sign a user in. The calling service identifies itself with HTTP Basic
+    (client_id and client_secret); the user token has aud b2b-bff and sub with the account id.
+    Five wrong passwords lock the account for 15 minutes.
+servers:
+  - url: http://localhost:8083
+paths:
+  /users/token:
+    post:
+      operationId: issueUserToken
+      summary: Token for a user with email and password
+      security:
+        - clientBasic: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example: { email: pepito@demo.test, password: colima-demo }
+      responses:
+        '200':
+          description: User token (never cached)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserTokenResponse' }
+        '400':
+          description: invalid_request or unauthorized_client
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginError' }
+        '401':
+          description: invalid_client, or invalid_credentials (also for inactive and locked accounts)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginError' }
+components:
+  securitySchemes:
+    clientBasic: { type: http, scheme: basic }
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, maxLength: 120 }
+        password: { type: string, maxLength: 72 }
+    UserTokenResponse:
+      type: object
+      required: [access_token, token_type, expires_in, subject]
+      additionalProperties: false
+      properties:
+        access_token: { type: string }
+        token_type: { type: string, enum: [Bearer] }
+        expires_in: { type: integer, description: Seconds }
+        subject: { type: string, format: uuid }
+    LoginError:
+      type: object
+      required: [error, error_description]
+      additionalProperties: false
+      properties:
+        error: { type: string, enum: [invalid_request, unauthorized_client, invalid_client, invalid_credentials] }
+        error_description: { type: string }

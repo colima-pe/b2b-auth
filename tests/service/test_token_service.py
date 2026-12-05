@@ -5,6 +5,7 @@ import pytest
 
 from app.exception.oauth_error import OAuthError
 from app.model.client import Client
+from app.service.client_service import ClientService
 from app.service.token_service import TokenService
 
 NOW = datetime(2026, 12, 5, 15, 0, tzinfo=timezone.utc)
@@ -12,7 +13,7 @@ CLIENT = Client("b2b-bff", "secret", {"b2b-oms": frozenset({"orders:read"})})
 
 
 def service(clients, key):
-    return TokenService(clients, key, "b2b-auth", 120, clock=lambda: NOW)
+    return TokenService(ClientService(clients), key, "b2b-auth", 120, clock=lambda: NOW)
 
 
 # The token names the caller, one audience and only what was asked for

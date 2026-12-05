@@ -4,11 +4,14 @@ version = "0.1.0"
 description = "Colima authorization server"
 requires-python = ">=3.14"
 dependencies = [
+    "bcrypt>=5.1.0",
     "fastapi>=0.165.1",
+    "psycopg[binary,pool]>=3.3.9",
     "pyjwt[crypto]>=2.15.1",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
     "uvicorn>=0.55.0",
+    "yoyo-migrations>=9.0.0",
 ]
 
 [tool.uv]
@@ -29,4 +32,5 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "pyyaml>=6.0.4",
+    "testcontainers[postgres]>=4.15.0",
 ]

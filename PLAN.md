@@ -26,6 +26,7 @@ b2b-oms / b2b-pim ──claves públicas──→ b2b-auth (/.well-known/jwks.js
 | Tema | Decisión |
 |---|---|
 | Tecnología | Python 3.14 y FastAPI, con `uv`. Puerto 8083 |
+| Base de datos | PostgreSQL de `infra`, esquema `auth`; SQL con `psycopg`, sin ORM |
 | Capas | `controller`, `service`, `repository`, `model`, `config`, `exception` |
 | Firma | RS256; solo la clave pública sale del servicio |
 | Token de servicio | `iss=b2b-auth`, `sub`=cliente, un solo `aud`, `scope`, 2 minutos |
@@ -45,7 +46,7 @@ Permisos registrados hoy:
 
 Cada parte se revisa antes de empezar la siguiente.
 
-### Parte 1: tokens de servicio — hecha, por revisar
+### Parte 1: tokens de servicio — hecha
 
 - [x] `POST /oauth/token` y `GET /.well-known/jwks.json`.
 - [x] Contrato `contracts/auth-token.yaml`.
@@ -54,17 +55,16 @@ Cada parte se revisa antes de empezar la siguiente.
 
 Ningún otro servicio lo usa todavía.
 
-### Parte 2: login de usuarios
+### Parte 2: login de usuarios — hecha, por revisar
 
-- [ ] Esquema `auth` en PostgreSQL con las cuentas (correo, hash de la clave, activo, identificador UUID).
-- [ ] Endpoint de login: valida credenciales y emite un token con `aud=b2b-bff` y `sub`=UUID.
-- [ ] Límite de intentos fallidos.
-- [ ] `b2b-bff`: `POST /api/v1/auth/login` reenvía las credenciales a `b2b-auth` y completa la respuesta
-      con el usuario y sus ferreterías. El contrato con la web no cambia.
-- [ ] `b2b-bff`: enlazar `app_user` con el UUID, validar el token de `b2b-auth` y, con una migración nueva,
-      quitar `password_hash`.
-
-Termina cuando: se entra desde la web de siempre y las claves solo están en `b2b-auth`.
+- [x] Esquema `auth` en el PostgreSQL de `infra`, con migraciones (`migrations/`, `yoyo` y `psycopg`).
+- [x] `POST /users/token`: valida credenciales y emite un token con `aud=b2b-bff` y `sub`=UUID, 1 hora.
+      Solo lo puede llamar `b2b-bff`, con su `client_id` y secreto (HTTP Basic).
+- [x] Cinco claves erradas bloquean la cuenta 15 minutos.
+- [x] `b2b-bff`: reenvía las credenciales, valida el token con `/.well-known/jwks.json` y, con `V4`,
+      enlaza `app_user` por UUID y quita `password_hash`. La web no cambia.
+- [x] Servicio en el Compose de `infra` (adelantado de la parte 5: sin él, el stack no permite entrar).
+- [x] Flujo completo probado en Docker en un proyecto aparte.
 
 ### Parte 3: los servicios piden sus tokens
 
@@ -83,18 +83,15 @@ En `b2b-bff` y `b2b-oms`, una sola vez por servicio:
 
 Las partes 3 y 4 deben entrar juntas: un token nuevo no lo acepta un servicio sin actualizar.
 
-### Parte 5: integración
+### Parte 5: cierre
 
-- [ ] Servicio `b2b-auth` en el Compose de `infra`, sin puerto público.
-- [ ] Variables en `infra/.env.example` y pasos en el `Makefile` de la raíz.
-- [ ] Prueba del flujo completo en Docker.
+- [ ] Prueba del flujo completo en Docker con los tokens de servicio nuevos.
+- [ ] Revisar `docs/`.
 - [ ] Repositorio remoto en `colima-pe`.
 
 ## Por decidir
 
-- Librerías de Python para la parte 2, sobre el mismo PostgreSQL de `infra` (esquema `auth`):
-  propuesta, `psycopg` para consultar con SQL y `yoyo` para las migraciones, sin ORM.
-- Duración del token de usuario y si habrá renovación (hoy dura 1 hora, sin renovación).
+- Renovación del token de usuario (hoy dura 1 hora, sin renovación).
 - Rotación de claves de firma.
 
 ## Riesgos que se aceptan

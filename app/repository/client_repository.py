@@ -15,7 +15,7 @@ class ClientRepository:
             if not secret:
                 raise ValueError(f"Missing environment variable {entry['secretEnv']}")
             grants = {audience: frozenset(scopes) for audience, scopes in entry["grants"].items()}
-            self._clients[entry["id"]] = Client(entry["id"], secret, grants)
+            self._clients[entry["id"]] = Client(entry["id"], secret, grants, entry.get("userLogin", False))
 
     def find(self, client_id: str) -> Client | None:
         return self._clients.get(client_id)
